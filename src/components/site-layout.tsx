@@ -53,9 +53,14 @@ export function SiteLayout() {
     }
   }, [pathname]);
 
+  useEffect(() => {
+    document.documentElement.dataset.daggerPlayed = "true";
+  }, []);
+
   return (
     <SiteContext.Provider value={{ t, locale, setLocale }}>
       <div className="site-shell" lang={locale}>
+        <div className="opening-dagger" aria-hidden="true" />
         <a className="skip-link" href="#main">
           {t.skipContent}
         </a>

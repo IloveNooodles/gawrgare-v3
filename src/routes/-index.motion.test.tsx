@@ -369,6 +369,32 @@ it("starts the hero text and artwork without an initial wait", async () => {
   }
 });
 
+it("lets the opening dagger consume the one transition for the visit", () => {
+  expect(container.querySelector(".opening-dagger")).not.toBeNull();
+  delete document.documentElement.dataset.daggerPlayed;
+  const options = router.options.defaultViewTransition;
+  if (!options || typeof options === "boolean") throw new Error("Missing view transition options");
+  const types = options.types;
+  if (typeof types !== "function") throw new Error("Missing view transition types");
+  const at = (pathname: string) => ({
+    ...router.state.location,
+    pathname,
+    href: pathname,
+    publicHref: pathname,
+  });
+  const change = (from: string, to: string) =>
+    types({
+      fromLocation: at(from),
+      toLocation: at(to),
+      pathChanged: from !== to,
+      hrefChanged: true,
+      hashChanged: false,
+    });
+  expect(change("/blog", "/blog/a-post")).toBe(false);
+  expect(change("/", "/projects")).toEqual(["page-navigation"]);
+  expect(change("/projects", "/experience")).toBe(false);
+});
+
 it.each([
   {
     locale: "ID",

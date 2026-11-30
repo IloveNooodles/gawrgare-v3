@@ -1833,6 +1833,21 @@ footer > a:not(.wordmark) {
   outline-offset: 6px;
 }
 
+.opening-dagger {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background-color: var(--ink);
+  background-image: url("/transition-dagger.svg"), url("/transition-slash.svg");
+  background-repeat: no-repeat;
+  background-size:
+    clamp(280px, 50vw, 760px) auto,
+    140% 140%;
+  animation:
+    dagger-flight 0.64s cubic-bezier(0.2, 0.7, 0.3, 1) both,
+    dagger-clear 0.64s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
 ::view-transition {
   background-color: var(--ink);
   background-image: url("/transition-dagger.svg"), url("/transition-slash.svg");
@@ -1891,7 +1906,19 @@ footer > a:not(.wordmark) {
     clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
   }
 }
+@keyframes dagger-clear {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  .opening-dagger {
+    display: none;
+  }
   ::view-transition {
     background: none;
   }
