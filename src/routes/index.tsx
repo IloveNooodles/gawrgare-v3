@@ -44,7 +44,6 @@ export function Home() {
   return (
     <div className="route-page home-page" ref={animationRoot}>
       <section className="hero" aria-labelledby="hero-title">
-        <div className="hero-swipe" aria-hidden="true" />
         <div className="hero-dots" aria-hidden="true" />
         <div className="hero-inner">
           <div className="hero-copy">
