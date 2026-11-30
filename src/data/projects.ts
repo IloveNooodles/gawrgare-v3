@@ -18,7 +18,7 @@ export const GITHUB_PROJECTS: Project[] = [
     name: "CTFs",
     private: false,
     description: {
-      en: "Archive my journey and writeup on CTF Competition",
+      en: "CTF writeups and solutions from my learning journey.",
       id: "Arsip perjalanan CTF saya dan catatan penyelesaian kompetisi.",
       ja: "CTFへの挑戦の記録と、大会の解説をまとめたアーカイブです。",
     },
@@ -32,7 +32,7 @@ export const GITHUB_PROJECTS: Project[] = [
     name: "dotfiles",
     private: false,
     description: {
-      en: "My desktop configuration for various tools",
+      en: "My configuration for shells, editors, terminals, and Nix.",
       id: "Konfigurasi desktop dan berbagai alat yang saya gunakan.",
       ja: "デスクトップ環境や普段使っているツールの設定です。",
     },
@@ -103,7 +103,7 @@ export const GITHUB_PROJECTS: Project[] = [
     name: "raft-python",
     private: false,
     description: {
-      en: "Implemenattion of raft protocol using python",
+      en: "A Python implementation of the Raft consensus protocol.",
       id: "Implementasi protokol Raft menggunakan Python.",
       ja: "Pythonで実装したRaftプロトコルです。",
     },

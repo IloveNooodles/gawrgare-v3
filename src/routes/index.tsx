@@ -50,20 +50,18 @@ export function Home() {
               <span className="tiny-star">✦</span> {t.identity}
             </p>
             <h1 id="hero-title">
-              <span>{t.oneThing}</span>
+              <span>{t.heroGreeting}</span>
               <span className="cutout">
-                {t.atATime}
+                Gare.
                 <span className="title-star" aria-hidden="true">
                   ★
                 </span>
               </span>
             </h1>
-            <p className="hero-intro">
-              <strong>{t.greeting}</strong>
-              <br />
-              {t.intro}
+            <p className="hero-intro">{t.intro}</p>
+            <p className="hero-note">
+              {t.oneThing} {t.atATime}
             </p>
-            <p className="hero-note">{t.heroNote}</p>
             <Link className="action-link" to="/projects">
               {t.explore} <span aria-hidden="true">✦</span>
             </Link>

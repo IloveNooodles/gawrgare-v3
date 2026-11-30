@@ -19,6 +19,7 @@
     "@tanstack/react-router-devtools": "1.167.3",
     "@tanstack/react-start": "1.169.5",
     "katex": "^0.19.1",
+    "lenis": "1.3.29",
     "marked": "^18.2.1",
     "marked-footnote": "^1.4.0",
     "marked-katex-extension": "^5.1.13",

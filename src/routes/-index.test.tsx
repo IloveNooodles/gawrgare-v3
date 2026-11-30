@@ -9,7 +9,8 @@ it("renders a short home page visibly on the server", async () => {
   for (const content of [
     "ONE THING",
     "AT A TIME.",
-    "Things I make, things I learn, and a few side quests.",
+    "Software engineer · Tokyo",
+    "I build financial data systems at Money Forward.",
     "digital garden",
   ]) {
     expect(html).toContain(content);
@@ -18,7 +19,6 @@ it("renders a short home page visibly on the server", async () => {
     expect(html).not.toContain(section);
   }
   for (const removed of [
-    "Money Forward",
     "Software Engineer III",
     "A WORK IN PROGRESS.",
     "JUST LIKE EVERYTHING GOOD.",
@@ -28,6 +28,19 @@ it("renders a short home page visibly on the server", async () => {
   expect(html).not.toMatch(
     /style="[^"]*(opacity:\s*0(?:;|")|visibility:\s*hidden|display:\s*none)/,
   );
+});
+
+it("shows repository material alongside the featured projects", async () => {
+  const html = renderToStaticMarkup(<RouterProvider router={await loadRouter("/projects")} />);
+  for (const content of [
+    "classicPwn.md",
+    "nvim/.config/nvim",
+    "make server-local",
+    "Leader",
+    "Follower",
+  ]) {
+    expect(html).toContain(content);
+  }
 });
 
 it("renders the six selected roles and retains the key results", async () => {

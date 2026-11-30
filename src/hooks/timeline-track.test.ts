@@ -1,5 +1,50 @@
 import { expect, it } from "vite-plus/test";
-import { buildStopStyles, buildTrack, buildTrackView } from "./use-timeline-track";
+import {
+  buildStopStyles,
+  buildTrack,
+  buildTrackView,
+  pointOnTrack,
+  cardScale,
+} from "./use-timeline-track";
+
+it("holds a card at full size through its reading zone and eases it back on either side", () => {
+  const card = { top: 200, bottom: 600, viewportHeight: 800 };
+  expect(cardScale({ ...card, readingY: 300 })).toBe(1);
+  expect(cardScale({ ...card, readingY: 500 })).toBe(1);
+  expect(cardScale({ ...card, readingY: 100 })).toBeLessThan(1);
+  expect(cardScale({ ...card, readingY: 700 })).toBe(cardScale({ ...card, readingY: 100 }));
+  expect(cardScale({ ...card, readingY: -1000 })).toBeCloseTo(0.965);
+  expect(Number.isFinite(cardScale({ top: 0, bottom: 0, readingY: 0, viewportHeight: 0 }))).toBe(
+    true,
+  );
+});
+
+it("keeps the traveller on the route at the reading position, including when scrolling back", () => {
+  const legs = [
+    [
+      { x: 10, y: 20 },
+      { x: 10, y: 100 },
+      { x: 90, y: 180 },
+    ],
+  ];
+  expect(pointOnTrack(legs, 140)).toEqual({ x: 50, y: 140 });
+  expect(pointOnTrack(legs, 60)).toEqual({ x: 10, y: 60 });
+  expect(pointOnTrack(legs, -100)).toEqual({ x: 10, y: 20 });
+  expect(pointOnTrack(legs, 500)).toEqual({ x: 90, y: 180 });
+  expect(pointOnTrack([], 100)).toEqual({ x: 0, y: 0 });
+});
+
+it("follows the route across joined legs and a narrow layout", () => {
+  const legs = buildTrack([
+    { x: 16, y: 32, bottom: 330 },
+    { x: 16, y: 395, bottom: 700 },
+    { x: 16, y: 760, bottom: 1000 },
+  ]);
+  expect(pointOnTrack(legs, 395)).toEqual({ x: 16, y: 395 });
+  const point = pointOnTrack(legs, 500);
+  expect(point.y).toBe(500);
+  expect(Number.isFinite(point.x)).toBe(true);
+});
 
 it("joins every route segment at the next station", () => {
   const stations = [

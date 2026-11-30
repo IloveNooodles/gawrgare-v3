@@ -4,6 +4,9 @@ import { useTimelineTrack } from "../hooks/use-timeline-track";
 import { usePageEntrance } from "../hooks/use-page-entrance";
 import { useSite } from "../components/site-layout";
 import { experiences } from "../data/experience";
+import { useId } from "react";
+import { motion } from "motion/react";
+import { useExperienceScroll } from "../hooks/use-experience-scroll";
 
 export const Route = createFileRoute("/experience")({
   component: Experience,
@@ -13,9 +16,21 @@ export const Route = createFileRoute("/experience")({
 });
 
 export function Experience() {
+  useExperienceScroll();
   const { t, locale } = useSite();
   const entrance = usePageEntrance("experience");
-  const { timeline, viewBox, edge, legs, stopStyles, hasTrack } = useTimelineTrack();
+  const {
+    timeline,
+    viewBox,
+    edge,
+    legs,
+    stopStyles,
+    hasTrack,
+    revealHeight,
+    travellerX,
+    travellerY,
+  } = useTimelineTrack();
+  const clipId = useId();
   const month = new Intl.DateTimeFormat(locale, {
     month: "short",
     year: "numeric",
@@ -41,21 +56,40 @@ export function Experience() {
       <div className="timeline-map">
         {hasTrack && (
           <svg className="timeline-route" viewBox={viewBox} aria-hidden="true" focusable="false">
+            <defs>
+              <clipPath id={clipId}>
+                <motion.rect width="100%" height={revealHeight} />
+              </clipPath>
+            </defs>
             <polyline
               className="timeline-track-edge"
               points={edge}
               pathLength={1}
               vectorEffect="non-scaling-stroke"
             />
-            {legs.map((leg, index) => (
-              <polyline
-                key={index}
-                points={leg.points}
-                stroke={leg.color}
-                pathLength={1}
-                vectorEffect="non-scaling-stroke"
-              />
-            ))}
+            <polyline
+              className="timeline-track-ahead"
+              points={edge}
+              vectorEffect="non-scaling-stroke"
+            />
+            <g clipPath={`url(#${clipId})`}>
+              {legs.map((leg, index) => (
+                <polyline
+                  key={index}
+                  points={leg.points}
+                  stroke={leg.color}
+                  pathLength={1}
+                  vectorEffect="non-scaling-stroke"
+                />
+              ))}
+            </g>
+            <motion.circle
+              className="timeline-traveller"
+              cx={travellerX}
+              cy={travellerY}
+              r={8}
+              vectorEffect="non-scaling-stroke"
+            />
           </svg>
         )}
         <ol ref={timeline} className="experience-timeline" aria-label={t.experiences}>

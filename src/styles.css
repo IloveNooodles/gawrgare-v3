@@ -195,8 +195,11 @@ input:focus-visible {
   box-shadow: 4px 4px 0 var(--paper);
   transition: translate 0.2s;
 }
-.action-link:hover {
-  translate: 0 -3px;
+.action-link:is(:hover, :focus-visible) {
+  translate: 0 -2px;
+}
+.action-link:active {
+  translate: 2px 2px;
 }
 .action-link span {
   font-size: 1.2rem;
@@ -386,9 +389,114 @@ input:focus-visible {
     translate 0.2s,
     background 0.2s;
 }
-.project-row:hover {
+.project-row:is(:hover, :focus-visible) {
   background: #1c1c20;
-  translate: 0.35rem 0;
+}
+.project-copy {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 42%);
+  column-gap: 2rem;
+  align-content: center;
+  align-items: center;
+}
+.project-copy > :not(.project-preview) {
+  grid-column: 1;
+}
+.project-copy:not(:has(.project-preview)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.project-preview {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  min-width: 0;
+  min-height: 228px;
+  background: #202024;
+  border: 1px solid #3c3c42;
+  font-family: monospace;
+  overflow: hidden;
+}
+.preview-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #3c3c42;
+  color: var(--paper);
+  font-size: 0.75rem;
+}
+.preview-heading > span {
+  color: var(--red);
+}
+.project-preview pre {
+  margin: 0;
+  padding: 1rem;
+  font-family: inherit;
+  font-size: 0.8rem;
+  line-height: 1.8;
+  color: var(--paper);
+}
+.raft-topology {
+  display: block;
+  width: 100%;
+  height: 142px;
+  padding: 0.75rem 1rem 0;
+}
+.raft-topology path {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2;
+}
+.raft-topology rect {
+  fill: var(--ink);
+  stroke: #707078;
+}
+.raft-topology .raft-leader {
+  stroke: var(--red);
+}
+.raft-topology text {
+  fill: var(--paper);
+  text-anchor: middle;
+  font-size: 13px;
+}
+.preview-command {
+  display: block;
+  padding: 0.5rem 1rem 1rem;
+  font-size: 0.8rem;
+}
+.project-link-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+.project-arrow {
+  font-size: 1.5rem;
+}
+@media (max-width: 1100px) {
+  .project-copy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .project-preview {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 1.5rem;
+    min-height: 0;
+  }
+}
+@media (max-width: 700px) {
+  .project-row {
+    padding-right: 0;
+  }
+  .project-summary {
+    padding-right: 2.5rem;
+  }
+  .project-link-mark {
+    position: absolute;
+    top: 2rem;
+    right: 0;
+  }
 }
 .project-language {
   color: var(--red);
@@ -419,7 +527,7 @@ input:focus-visible {
 .project-stars {
   font-size: 0.875rem;
   white-space: nowrap;
-  padding-top: 1.5rem;
+  padding-top: 0;
 }
 .empty-state {
   padding: 3rem 0;
@@ -490,7 +598,7 @@ input:focus-visible {
   margin-left: auto;
   color: var(--muted);
 }
-.award-row:hover h3 {
+.award-row:is(:hover, :focus-visible) h2 {
   text-decoration: underline;
   text-underline-offset: 5px;
 }
@@ -543,6 +651,67 @@ input:focus-visible {
 .blog-arrow {
   color: var(--muted);
   font-size: 1.25rem;
+}
+.project-row,
+.award-row,
+.blog-row {
+  transition:
+    translate 0.18s,
+    background-color 0.18s;
+}
+.project-arrow,
+.blog-arrow {
+  transition:
+    translate 0.18s,
+    color 0.18s;
+}
+.project-row:is(:hover, :focus-visible) h2,
+.award-row:is(:hover, :focus-visible) h2,
+.blog-row:is(:hover, :focus-visible) h2 {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1px;
+}
+.social-links a {
+  position: relative;
+  padding-block: 0.5rem;
+  text-decoration: none;
+}
+.social-links a::after {
+  content: "";
+  position: absolute;
+  bottom: 0.2rem;
+  inset-inline: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.18s;
+}
+.social-links a:is(:hover, :focus-visible)::after {
+  transform: scaleX(1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .project-row:is(:hover, :focus-visible),
+  .award-row:is(:hover, :focus-visible),
+  .blog-row:is(:hover, :focus-visible) {
+    translate: 0 -2px;
+  }
+  .project-row:is(:hover, :focus-visible) .project-arrow,
+  .blog-row:is(:hover, :focus-visible) .blog-arrow {
+    translate: 2px -2px;
+    color: var(--red);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-row,
+  .award-row,
+  .blog-row,
+  .project-arrow,
+  .blog-arrow,
+  .social-links a::after {
+    transition: none;
+  }
 }
 @media (max-width: 700px) {
   .blog-row {
@@ -1112,16 +1281,15 @@ footer > a:not(.wordmark) {
       background 0.18s;
   }
 
-  .project-row:is(:hover, :focus-visible) h3 {
+  .project-row:is(:hover, :focus-visible) h2 {
     color: var(--red);
   }
   .award-row:is(:hover, :focus-visible) {
-    translate: 0.35rem 0;
     background: #1c1c20;
   }
   @media (hover: hover) and (pointer: fine) {
     .hero-art:hover .calling-card {
-      transform: rotate(6deg) translateY(-8px);
+      transform: translateY(-2px);
     }
   }
 }
@@ -1182,14 +1350,6 @@ footer > a:not(.wordmark) {
     animation: card-float 4s ease-in-out infinite;
   }
 }
-@keyframes phantom-wipe {
-  from {
-    transform: translateX(0) skewX(-18deg);
-  }
-  to {
-    transform: translateX(800%) skewX(-18deg);
-  }
-}
 @keyframes halftone-drift {
   to {
     background-position: 10px 5px;
@@ -1217,6 +1377,14 @@ footer > a:not(.wordmark) {
   }
   50% {
     translate: 0 -12px;
+  }
+}
+@keyframes phantom-wipe {
+  from {
+    transform: translateX(0) skewX(-18deg);
+  }
+  to {
+    transform: translateX(800%) skewX(-18deg);
   }
 }
 .reduced-motion-note {
@@ -1637,6 +1805,26 @@ footer > a:not(.wordmark) {
   stroke: var(--ink);
   stroke-width: 30px;
 }
+.timeline-track-ahead {
+  stroke: #414146;
+}
+.timeline-traveller {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 3px;
+}
+.timeline-item[data-reached="false"]::after {
+  background: #414146;
+}
+.timeline-item[data-reached="false"] .timeline-node {
+  background: #414146;
+}
+.timeline-item[data-reached="true"] .timeline-node {
+  background: var(--track-color);
+  box-shadow:
+    0 0 0 4px var(--ink),
+    0 0 0 6px var(--track-color);
+}
 .timeline-node {
   position: absolute;
   top: 2rem;
@@ -1660,6 +1848,12 @@ footer > a:not(.wordmark) {
   border: 3px solid var(--paper);
   box-shadow: 7px 7px 0 var(--ink);
   rotate: var(--card-angle);
+  transform-origin: var(--card-origin) 2rem;
+}
+@media (min-width: 801px) and (prefers-reduced-motion: no-preference) {
+  .experience-row {
+    scale: var(--card-scale, 1);
+  }
 }
 .experience-row::before {
   content: "";
@@ -1713,18 +1907,9 @@ footer > a:not(.wordmark) {
   height: 1.5rem;
   border-width: 4px;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .timeline-route polyline {
-    stroke-dasharray: 1;
-    animation: timeline-route-draw 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-}
-@keyframes timeline-route-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
+@media (prefers-reduced-motion: reduce) {
+  .timeline-traveller {
+    display: none;
   }
 }
 @media (max-width: 800px) {

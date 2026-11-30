@@ -48,7 +48,9 @@ it("falls back to English for an unsupported language URL", async () => {
   });
   expect(document.documentElement.lang).toBe("en");
   expect(document.title).toBe("Gare’s Personal Space");
-  expect(container.querySelector(".hero-copy > .eyebrow")?.textContent).toContain("Tinkerer");
+  expect(container.querySelector(".hero-copy > .eyebrow")?.textContent).toContain(
+    "Software engineer",
+  );
 });
 
 function button(label: string) {
@@ -178,25 +180,26 @@ it("shows featured projects by default and searches the full repository collecti
   expect(container.querySelector(".empty-state")?.textContent).toContain("No projects found");
 });
 
-it.each([
-  { to: "/experience", selector: ".experience-row", transform: /translateX/ },
-  { to: "/projects", selector: ".project-row", transform: /scale/ },
-  { to: "/blog", selector: ".blog-row", transform: /translateY/ },
-  { to: "/awards", selector: ".award-row", transform: /rotate/ },
-] satisfies {
-  to: "/experience" | "/projects" | "/blog" | "/awards";
-  selector: string;
-  transform: RegExp;
-}[])("animates $to with its own entrance", async ({ to, selector, transform }) => {
+it.each(["/experience", "/projects", "/blog", "/awards"] satisfies (
+  | "/experience"
+  | "/projects"
+  | "/blog"
+  | "/awards"
+)[])("introduces %s without moving its reading content", async (to) => {
   await act(async () => {
     await router.navigate({ to });
   });
   await act(async () => new Promise((resolve) => setTimeout(resolve, 60)));
-  const animations = container.querySelector(selector)?.getAnimations() ?? [];
+  const animations = container.querySelector(".section-heading")?.getAnimations() ?? [];
   const frames = animations.flatMap((animation) =>
     animation.effect instanceof KeyframeEffect ? animation.effect.getKeyframes() : [],
   );
-  expect(JSON.stringify(frames)).toMatch(transform);
+  expect(JSON.stringify(frames)).toMatch(/translateY/);
+  for (const row of container.querySelectorAll(
+    ".experience-row, .project-row, .blog-row, .award-row",
+  )) {
+    expect(row.getAnimations()).toHaveLength(0);
+  }
 });
 
 it("disables page entrances under system reduced motion", async () => {
@@ -235,10 +238,15 @@ it("draws one shared track through the stations and updates it after resizing", 
   vi.stubGlobal(
     "ResizeObserver",
     class {
+      private callback: () => void;
       constructor(callback: () => void) {
-        resize.mockImplementation(callback);
+        this.callback = callback;
       }
-      observe() {}
+      observe(target: Element) {
+        if (target instanceof Element && target.classList.contains("experience-timeline")) {
+          resize.mockImplementation(this.callback);
+        }
+      }
       unobserve() {}
       disconnect() {}
     },
@@ -273,6 +281,42 @@ it("draws one shared track through the stations and updates it after resizing", 
   expect(container.querySelector(".timeline-track-edge")?.getAttribute("points")).toMatch(
     /^150,32 /,
   );
+  await act(async () => {
+    systemMotion("reduce");
+    await new Promise((resolve) => setTimeout(resolve, 60));
+  });
+  expect(
+    Array.from(container.querySelectorAll(".timeline-item")).every(
+      (item) => item.getAttribute("data-reached") === "true",
+    ),
+  ).toBe(true);
+  expect(
+    Number.parseFloat(container.querySelector("clipPath rect")?.getAttribute("height") ?? "0"),
+  ).toBe(1800);
+  expect(
+    Array.from(container.querySelectorAll<HTMLElement>(".timeline-item")).every(
+      (item) => item.style.getPropertyValue("--card-scale") === "1",
+    ),
+  ).toBe(true);
+});
+
+it("limits Lenis to Experience and responds to reduced motion while the page is open", async () => {
+  await act(async () => {
+    await router.navigate({ to: "/experience" });
+  });
+  expect(document.documentElement.classList.contains("lenis")).toBe(true);
+  await act(async () => {
+    systemMotion("reduce");
+  });
+  expect(document.documentElement.classList.contains("lenis")).toBe(false);
+  await act(async () => {
+    systemMotion("no-preference");
+  });
+  expect(document.documentElement.classList.contains("lenis")).toBe(true);
+  await act(async () => {
+    await router.navigate({ to: "/projects" });
+  });
+  expect(document.documentElement.classList.contains("lenis")).toBe(false);
 });
 
 it("starts the hero text and artwork without an initial wait", async () => {
@@ -288,8 +332,8 @@ it.each([
   {
     locale: "ID",
     lang: "id",
-    headline: "SATU DEMI",
-    identity: "Penggemar sistem tingkat rendah",
+    headline: "Hai, saya",
+    identity: "Software engineer · Tokyo",
     bio: "sudut pribadi saya",
     experience: "Pengalaman",
     saving: "Menghemat $1.591+ per bulan",
@@ -303,8 +347,8 @@ it.each([
   {
     locale: "JA",
     lang: "ja",
-    headline: "ひとつ",
-    identity: "低レイヤー技術が好き",
+    headline: "こんにちは、",
+    identity: "ソフトウェアエンジニア · 東京",
     bio: "インターネット上の私の居場所",
     experience: "経験",
     saving: "月額1,591米ドル以上",

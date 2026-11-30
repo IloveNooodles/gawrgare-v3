@@ -4,6 +4,7 @@ import { useState } from "react";
 import { usePageEntrance } from "../hooks/use-page-entrance";
 import { useSite } from "../components/site-layout";
 import { visibleProjects } from "../data/projects";
+import { ProjectPreview } from "../components/project-preview";
 
 export const Route = createFileRoute("/projects")({
   component: Projects,
@@ -49,25 +50,35 @@ export function Projects() {
             href={project.svn_url}
             target="_blank"
             rel="noreferrer"
+            aria-labelledby={`project-${project.id}`}
+            aria-describedby={`project-description-${project.id}`}
           >
-            <div>
-              {project.language && <span className="project-language">{project.language}</span>}
-              <h2>{project.name}</h2>
-              <p>{project.description[locale]}</p>
-              <div className="project-tags">
-                {project.topics.map((topic) => (
-                  <span key={topic}>{topic}</span>
-                ))}
+            <div className="project-copy">
+              <div className="project-summary">
+                {project.language && <span className="project-language">{project.language}</span>}
+                <h2 id={`project-${project.id}`}>{project.name}</h2>
+                <p id={`project-description-${project.id}`}>{project.description[locale]}</p>
+                <div className="project-tags">
+                  {project.topics.map((topic) => (
+                    <span key={topic}>{topic}</span>
+                  ))}
+                </div>
               </div>
+              <ProjectPreview name={project.name} />
             </div>
-            <span
-              className="project-stars"
-              aria-label={t.stars.replace(
-                "{count}",
-                new Intl.NumberFormat(locale).format(project.stargazers_count),
-              )}
-            >
-              ☆ {project.stargazers_count}
+            <span className="project-link-mark">
+              <span aria-hidden="true" className="project-arrow">
+                ↗
+              </span>
+              <span
+                className="project-stars"
+                aria-label={t.stars.replace(
+                  "{count}",
+                  new Intl.NumberFormat(locale).format(project.stargazers_count),
+                )}
+              >
+                ☆ {project.stargazers_count}
+              </span>
             </span>
           </a>
         ))}
