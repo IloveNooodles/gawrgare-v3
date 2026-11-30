@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { Locale } from "../data/labels";
 import { labelsFor, locales, resolveLocale, searchFor } from "../data/locale";
 import { ArchiveGate } from "./archive-gate";
+import { useSiteScroll } from "../hooks/use-site-scroll";
 
 const SiteContext = createContext<{
   t: ReturnType<typeof labelsFor>;
@@ -27,6 +28,7 @@ const pages: {
   { to: "/awards", label: "awards" },
 ];
 export function SiteLayout() {
+  useSiteScroll();
   const { lang } = useSearch({ from: "__root__" });
   const locale = resolveLocale({ lang });
   const navigate = useNavigate();
@@ -77,7 +79,7 @@ export function SiteLayout() {
               <Link
                 key={page.to}
                 to={page.to}
-                activeOptions={{ exact: true }}
+                activeOptions={{ exact: page.to !== "/blog" }}
                 onClick={() => {
                   setMenuOpen(false);
                   if (menuOpen) main.current?.focus({ preventScroll: true });

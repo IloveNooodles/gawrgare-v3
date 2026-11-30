@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { animate, stagger, useScopeMotion } from "motion/react";
 import { useSite } from "../components/site-layout";
 import { navIcons } from "../data/nav";
+import { pageEntranceDelay } from "../hooks/use-page-entrance";
 
 export const Route = createFileRoute("/")({ component: Home });
 
@@ -12,13 +13,14 @@ export function Home() {
   useScopeMotion(
     animationRoot,
     () => {
+      const delay = pageEntranceDelay();
       animate(
         ".hero-copy > .eyebrow, .hero h1 > span, .hero-intro, .action-link",
         {
           transform: ["translateX(-120px)", "translateX(8px)", "translateX(0px)"],
           opacity: [0, 1, 1],
         },
-        { delay: stagger(0.05), duration: 0.45 },
+        { delay: stagger(0.05, { startDelay: delay }), duration: 0.45 },
       );
       animate(
         ".hero-art",
@@ -30,7 +32,7 @@ export function Home() {
           ],
           opacity: [0, 1, 1],
         },
-        { duration: 0.7 },
+        { duration: 0.7, delay },
       );
     },
     {

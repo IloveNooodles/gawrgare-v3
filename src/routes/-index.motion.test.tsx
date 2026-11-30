@@ -300,7 +300,8 @@ it("draws one shared track through the stations and updates it after resizing", 
   ).toBe(true);
 });
 
-it("limits Lenis to Experience and responds to reduced motion while the page is open", async () => {
+it("keeps Lenis across pages and responds to reduced motion while the site is open", async () => {
+  expect(document.documentElement.classList.contains("lenis")).toBe(true);
   await act(async () => {
     await router.navigate({ to: "/experience" });
   });
@@ -316,7 +317,47 @@ it("limits Lenis to Experience and responds to reduced motion while the page is 
   await act(async () => {
     await router.navigate({ to: "/projects" });
   });
-  expect(document.documentElement.classList.contains("lenis")).toBe(false);
+  expect(document.documentElement.classList.contains("lenis")).toBe(true);
+});
+
+it("connects each experience station to its job card", async () => {
+  await act(async () => {
+    await router.navigate({ to: "/experience" });
+  });
+  const stations = Array.from(container.querySelectorAll<HTMLAnchorElement>("a.timeline-node"));
+  expect(stations).toHaveLength(6);
+  for (const station of stations) {
+    const target = container.querySelector(station.hash);
+    expect(target?.querySelector(".experience-row h2")?.textContent).toBeTruthy();
+    expect(station.getAttribute("aria-label")).toContain(target?.querySelector("h2")?.textContent);
+  }
+  await act(async () => {
+    stations[3].click();
+    await new Promise((resolve) => setTimeout(resolve, 60));
+  });
+  expect(router.state.location.hash).toBe("experience-2022-08");
+  expect(container.querySelector(stations[3].hash)?.getAttribute("tabindex")).toBe("-1");
+});
+
+it("keeps Blog active while reading an individual post", async () => {
+  await act(async () => {
+    await router.navigate({
+      to: "/blog/$slug",
+      params: { slug: "optimize-docker-using-multistage-docker-build" },
+    });
+  });
+  expect(
+    container.querySelector('.persona-menu a[href="/blog"]')?.getAttribute("aria-current"),
+  ).toBe("page");
+  expect(container.querySelector('.persona-menu a[href="/"]')?.hasAttribute("aria-current")).toBe(
+    false,
+  );
+  await act(async () => {
+    await router.navigate({ to: "/projects" });
+  });
+  expect(
+    container.querySelector('.persona-menu a[href="/blog"]')?.hasAttribute("aria-current"),
+  ).toBe(false);
 });
 
 it("starts the hero text and artwork without an initial wait", async () => {

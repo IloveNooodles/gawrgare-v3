@@ -5,6 +5,15 @@ export function getRouter() {
   const router = createTanStackRouter({
     routeTree,
     scrollRestoration: true,
+    scrollRestorationBehavior: "instant",
+    defaultViewTransition: {
+      types: ({ fromLocation, pathChanged }) =>
+        fromLocation &&
+        pathChanged &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? ["page-navigation"]
+          : false,
+    },
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
   });

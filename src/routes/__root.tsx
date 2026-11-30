@@ -32,6 +32,8 @@ export const Route = createRootRoute({
         { name: "theme-color", content: "#e81932" },
       ],
       links: [
+        { rel: "preload", as: "image", href: "/transition-dagger.svg" },
+        { rel: "preload", as: "image", href: "/transition-slash.svg" },
         {
           rel: "stylesheet",
           href: appCss,

@@ -1837,6 +1837,96 @@ footer > a:not(.wordmark) {
   background: var(--paper);
   z-index: 2;
 }
+.timeline-node::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+}
+.timeline-node:is(:hover, :focus-visible) {
+  outline: 3px solid var(--paper);
+  outline-offset: 6px;
+}
+.timeline-item,
+.prose :is(h2, h3, h4) {
+  scroll-margin-top: 6rem;
+}
+.timeline-item:focus-visible {
+  outline: none;
+}
+.timeline-item:focus-visible .experience-row {
+  outline: 3px solid var(--track-color);
+  outline-offset: 6px;
+}
+
+::view-transition {
+  background-color: var(--ink);
+  background-image: url("/transition-dagger.svg"), url("/transition-slash.svg");
+  background-repeat: no-repeat;
+  background-size:
+    clamp(280px, 50vw, 760px) auto,
+    140% 140%;
+  animation: dagger-flight 0.64s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+::view-transition-group(root) {
+  animation-duration: 0.64s;
+}
+::view-transition-old(root) {
+  animation: none;
+  opacity: 0;
+}
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: dagger-reveal 0.64s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes dagger-flight {
+  0% {
+    background-position:
+      -120vw 65%,
+      -180vw 50%;
+  }
+  40% {
+    background-position:
+      40% 50%,
+      -180vw 50%;
+  }
+  48%,
+  62% {
+    background-position:
+      65% 50%,
+      50% 50%;
+  }
+  100% {
+    background-position:
+      160vw 35%,
+      180vw 50%;
+  }
+}
+@keyframes dagger-reveal {
+  0%,
+  60% {
+    opacity: 0;
+    clip-path: polygon(0 65%, 100% 35%, 100% 35%, 0 65%);
+  }
+  61% {
+    opacity: 1;
+    clip-path: polygon(0 65%, 100% 35%, 100% 35%, 0 65%);
+  }
+  100% {
+    opacity: 1;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition {
+    background: none;
+  }
+  ::view-transition,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
 
 .experience-row {
   width: var(--card-width);

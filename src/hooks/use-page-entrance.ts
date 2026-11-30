@@ -1,6 +1,14 @@
 import { useRef } from "react";
 import { animate, useScopeMotion } from "motion/react";
 
+export function pageEntranceDelay() {
+  return typeof document.startViewTransition === "function" &&
+    CSS.supports("selector(:active-view-transition)") &&
+    document.documentElement.matches(":active-view-transition")
+    ? 0.4
+    : 0;
+}
+
 export function usePageEntrance(page: "experience" | "projects" | "blog" | "awards") {
   const root = useRef<HTMLElement>(null);
   useScopeMotion(
@@ -12,7 +20,7 @@ export function usePageEntrance(page: "experience" | "projects" | "blog" | "awar
           transform: ["translateY(12px)", "translateY(0px)"],
           opacity: [0, 1],
         },
-        { duration: 0.35 },
+        { duration: 0.35, delay: pageEntranceDelay() },
       );
     },
     {

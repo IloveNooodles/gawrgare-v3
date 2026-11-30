@@ -6,7 +6,6 @@ import { useSite } from "../components/site-layout";
 import { experiences } from "../data/experience";
 import { useId } from "react";
 import { motion } from "motion/react";
-import { useExperienceScroll } from "../hooks/use-experience-scroll";
 
 export const Route = createFileRoute("/experience")({
   component: Experience,
@@ -16,7 +15,6 @@ export const Route = createFileRoute("/experience")({
 });
 
 export function Experience() {
-  useExperienceScroll();
   const { t, locale } = useSite();
   const entrance = usePageEntrance("experience");
   const {
@@ -96,11 +94,17 @@ export function Experience() {
           {experiences.map((experience, index) => (
             <li
               className="timeline-item"
+              id={`experience-${experience.startDate}`}
+              tabIndex={-1}
               key={experience.name}
               data-current={experience.endDate === null ? true : undefined}
               style={stopStyles[index % stopStyles.length]}
             >
-              <span className="timeline-node" aria-hidden="true" />
+              <a
+                className="timeline-node"
+                href={`#experience-${experience.startDate}`}
+                aria-label={t.jumpToExperience.replace("{company}", experience.name)}
+              />
               <article className="experience-row">
                 <p className="experience-date">
                   <time dateTime={experience.startDate}>
